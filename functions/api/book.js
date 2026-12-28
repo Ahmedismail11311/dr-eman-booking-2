@@ -1,9 +1,13 @@
 // Cloudflare Pages Function: POST /api/book
 //
 // تستقبل طلب الحجز من الصفحة، تتحقق منه، وتبعت تنبيه واتساب
-// لرقم استقبال الحجوزات عبر CallMeBot باستخدام أسرار البيئة فقط:
-//   CALLMEBOT_PHONE   رقم الواتساب المفعّل عليه CallMeBot بصيغة دولية
-//   CALLMEBOT_APIKEY  مفتاح CallMeBot (سرّي — لا يوضع في الكود أبدًا)
+// لرقم استقبال الحجوزات باستخدام أسرار البيئة فقط (لا توضع في الكود أبدًا):
+//   GREEN_API_ID_INSTANCE  رقم instance في GREEN-API
+//   GREEN_API_TOKEN        توكن GREEN-API
+//   GREEN_API_HOST         اختياري: https://api.green-api.com
+//   GREEN_API_CHAT_ID      اختياري: رقم الاستقبال بصيغة 2015...@c.us
+//   CALLMEBOT_PHONE        بديل: رقم الواتساب المفعّل عليه CallMeBot
+//   CALLMEBOT_APIKEY       بديل: مفتاح CallMeBot
 //
 // لو الأسرار مش موجودة أو الإرسال فشل، بترجع رابط wa.me جاهز
 // بالبيانات عشان المستخدم يبعته بنفسه. بيانات الحجز لا تُخزّن هنا.
@@ -145,27 +149,56 @@ export async function onRequest(context) {
     return json({ ok: false, reason: "validation" }, 400);
   }
 
+  const message = buildBookingMessage(booking);
+
+  // 1) GREEN-API: الرقم المرتبط بـ QR يبعت لنفسه تنبيه الحجز.
+  // الخطة المجانية Developer تكفي هنا لأن المستلم محادثة واحدة (رقم الاستقبال).
+  const greenId = clean(env && env.GREEN_API_ID_INSTANCE, 30);
+  const greenToken = clean(env && env.GREEN_API_TOKEN, 200);
+  if (greenId && greenToken) {
+    const host = (
+      clean(env && env.GREEN_API_HOST, 100) || "https://api.green-api.com"
+    ).replace(/\/+$/, "");
+    const chatId =
+      clean(env && env.GREEN_API_CHAT_ID, 40) || BOOKING_WHATSAPP + "@c.us";
+    try {
+      const res = await fetch(
+        host +
+          "/waInstance" +
+          encodeURIComponent(greenId) +
+          "/sendMessage/" +
+          encodeURIComponent(greenToken),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chatId, message }),
+        }
+      );
+      if (res.ok) return json({ ok: true, mode: "auto", provider: "green-api" });
+    } catch {
+      /* نكمل للبديل */
+    }
+  }
+
+  // 2) CallMeBot بديل لو اتفعّل.
   const phone = clean(env && env.CALLMEBOT_PHONE, 20);
   const apikey = clean(env && env.CALLMEBOT_APIKEY, 100);
-  if (!phone || !apikey) {
-    return fallback(booking, "not_configured");
-  }
-
-  // صيغة CallMeBot الرسمية:
-  // https://api.callmebot.com/whatsapp.php?phone=[phone]&text=[urlencoded]&apikey=[key]
-  const url =
-    "https://api.callmebot.com/whatsapp.php?phone=" +
-    encodeURIComponent(phone) +
-    "&text=" +
-    encodeURIComponent(buildBookingMessage(booking)) +
-    "&apikey=" +
-    encodeURIComponent(apikey);
-
-  try {
-    const res = await fetch(url, { method: "GET" });
-    if (!res.ok) return fallback(booking, "send_failed");
-    return json({ ok: true, mode: "auto" });
-  } catch {
+  if (phone && apikey) {
+    const url =
+      "https://api.callmebot.com/whatsapp.php?phone=" +
+      encodeURIComponent(phone) +
+      "&text=" +
+      encodeURIComponent(message) +
+      "&apikey=" +
+      encodeURIComponent(apikey);
+    try {
+      const res = await fetch(url, { method: "GET" });
+      if (res.ok) return json({ ok: true, mode: "auto", provider: "callmebot" });
+    } catch {
+      /* fallback تحت */
+    }
     return fallback(booking, "send_failed");
   }
+
+  return fallback(booking, greenId || greenToken ? "send_failed" : "not_configured");
 }
