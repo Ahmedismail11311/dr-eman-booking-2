@@ -8,6 +8,8 @@
 //   GREEN_API_CHAT_ID      اختياري: رقم الاستقبال بصيغة 2015...@c.us
 //   CALLMEBOT_PHONE        بديل: رقم الواتساب المفعّل عليه CallMeBot
 //   CALLMEBOT_APIKEY       بديل: مفتاح CallMeBot
+//   TELEGRAM_BOT_TOKEN     اختياري: توكن بوت تيليجرام لتنبيه فوري إضافي
+//   TELEGRAM_CHAT_ID       اختياري: معرف محادثة تيليجرام المستلمة
 //
 // لو الأسرار مش موجودة أو الإرسال فشل، بترجع رابط wa.me جاهز
 // بالبيانات عشان المستخدم يبعته بنفسه. بيانات الحجز لا تُخزّن هنا.
@@ -150,19 +152,21 @@ export async function onRequest(context) {
   }
 
   const message = buildBookingMessage(booking);
+  const sends = [];
+  let configured = false;
 
-  // 1) GREEN-API: الرقم المرتبط بـ QR يبعت لنفسه تنبيه الحجز.
-  // الخطة المجانية Developer تكفي هنا لأن المستلم محادثة واحدة (رقم الاستقبال).
+  // 1) GREEN-API: الرقم المرتبط يبعت لنفسه تنبيه الحجز على واتساب.
   const greenId = clean(env && env.GREEN_API_ID_INSTANCE, 30);
   const greenToken = clean(env && env.GREEN_API_TOKEN, 200);
   if (greenId && greenToken) {
+    configured = true;
     const host = (
       clean(env && env.GREEN_API_HOST, 100) || "https://api.green-api.com"
     ).replace(/\/+$/, "");
     const chatId =
       clean(env && env.GREEN_API_CHAT_ID, 40) || BOOKING_WHATSAPP + "@c.us";
-    try {
-      const res = await fetch(
+    sends.push(
+      fetch(
         host +
           "/waInstance" +
           encodeURIComponent(greenId) +
@@ -173,17 +177,38 @@ export async function onRequest(context) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ chatId, message }),
         }
-      );
-      if (res.ok) return json({ ok: true, mode: "auto", provider: "green-api" });
-    } catch {
-      /* نكمل للبديل */
-    }
+      ).then((res) => (res.ok ? "green-api" : null))
+    );
   }
 
-  // 2) CallMeBot بديل لو اتفعّل.
+  // 2) تيليجرام: تنبيه فوري إضافي لنفس الحجز.
+  const tgToken = clean(env && env.TELEGRAM_BOT_TOKEN, 200);
+  const tgChat = clean(env && env.TELEGRAM_CHAT_ID, 40);
+  if (tgToken && tgChat) {
+    configured = true;
+    sends.push(
+      fetch(
+        "https://api.telegram.org/bot" +
+          encodeURIComponent(tgToken) +
+          "/sendMessage",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: tgChat,
+            text: message,
+            disable_web_page_preview: true,
+          }),
+        }
+      ).then((res) => (res.ok ? "telegram" : null))
+    );
+  }
+
+  // 3) CallMeBot بديل واتساب لو اتفعّل.
   const phone = clean(env && env.CALLMEBOT_PHONE, 20);
   const apikey = clean(env && env.CALLMEBOT_APIKEY, 100);
   if (phone && apikey) {
+    configured = true;
     const url =
       "https://api.callmebot.com/whatsapp.php?phone=" +
       encodeURIComponent(phone) +
@@ -191,14 +216,22 @@ export async function onRequest(context) {
       encodeURIComponent(message) +
       "&apikey=" +
       encodeURIComponent(apikey);
-    try {
-      const res = await fetch(url, { method: "GET" });
-      if (res.ok) return json({ ok: true, mode: "auto", provider: "callmebot" });
-    } catch {
-      /* fallback تحت */
-    }
-    return fallback(booking, "send_failed");
+    sends.push(
+      fetch(url, { method: "GET" }).then((res) =>
+        res.ok ? "callmebot" : null
+      )
+    );
   }
 
-  return fallback(booking, greenId || greenToken ? "send_failed" : "not_configured");
+  if (sends.length) {
+    const results = await Promise.allSettled(sends);
+    const providers = results
+      .filter((r) => r.status === "fulfilled" && r.value)
+      .map((r) => r.value);
+    if (providers.length) {
+      return json({ ok: true, mode: "auto", providers });
+    }
+  }
+
+  return fallback(booking, configured ? "send_failed" : "not_configured");
 }
