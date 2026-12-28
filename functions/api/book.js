@@ -183,25 +183,31 @@ export async function onRequest(context) {
 
   // 2) تيليجرام: تنبيه فوري إضافي لنفس الحجز.
   const tgToken = clean(env && env.TELEGRAM_BOT_TOKEN, 200);
-  const tgChat = clean(env && env.TELEGRAM_CHAT_ID, 40);
-  if (tgToken && tgChat) {
+  // TELEGRAM_CHAT_ID يقبل أكثر من مستلم مفصولين بفاصلة.
+  const tgChats = clean(env && env.TELEGRAM_CHAT_ID, 200)
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (tgToken && tgChats.length) {
     configured = true;
-    sends.push(
-      fetch(
-        "https://api.telegram.org/bot" +
-          encodeURIComponent(tgToken) +
-          "/sendMessage",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: tgChat,
-            text: message,
-            disable_web_page_preview: true,
-          }),
-        }
-      ).then((res) => (res.ok ? "telegram" : null))
-    );
+    for (const tgChat of tgChats) {
+      sends.push(
+        fetch(
+          "https://api.telegram.org/bot" +
+            encodeURIComponent(tgToken) +
+            "/sendMessage",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: tgChat,
+              text: message,
+              disable_web_page_preview: true,
+            }),
+          }
+        ).then((res) => (res.ok ? "telegram" : null))
+      );
+    }
   }
 
   // 3) CallMeBot بديل واتساب لو اتفعّل.
