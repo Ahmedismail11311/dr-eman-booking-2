@@ -1,0 +1,5 @@
+# إعدادات Cloudflare Pages — صفحة حجز عيادة دكتورة إيمان شعبان
+# الأسرار (CALLMEBOT_PHONE / CALLMEBOT_APIKEY) بتتحط في لوحة Cloudflare، مش هنا.
+name = "dr-eman-booking"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."

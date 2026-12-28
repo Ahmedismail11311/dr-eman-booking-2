@@ -1,0 +1,5 @@
+# انسخ الملف ده باسم .dev.vars للتجربة المحلية فقط، وحط قيمك الحقيقية هناك.
+# في الإنتاج الأسرار بتتحط في Cloudflare Pages (Environment variables).
+# لا تكتب أي مفتاح حقيقي في الملف ده.
+CALLMEBOT_PHONE=
+CALLMEBOT_APIKEY=

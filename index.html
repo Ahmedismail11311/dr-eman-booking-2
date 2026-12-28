@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجز كشف — دكتورة إيمان شعبان</title>
+<meta name="description" content="اطلبي حجز كشفك مع دكتورة إيمان شعبان، أخصائية النسا والتوليد، في أقل من دقيقة من الموبايل.">
+<meta name="theme-color" content="#0b3b4a">
+<style>
+  :root{
+    --navy:#0b3b4a; --teal:#0e7c86; --teal-dark:#0a5f67;
+    --pink:#e56b8c; --bg:#f4f8f9; --card:#ffffff;
+    --text:#17323b; --muted:#5b7480; --border:#d7e5e9;
+    --ok-bg:#e7f6ee; --ok-text:#14663c;
+    --warn-bg:#fff4e5; --warn-text:#8a5a00;
+    --err-bg:#fdecec; --err-text:#9c2222;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+    line-height:1.7; font-size:17px;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:0 14px 40px}
+  header{
+    background:linear-gradient(160deg, var(--navy), var(--teal-dark));
+    color:#fff; text-align:center; padding:34px 18px 26px;
+    border-radius:0 0 28px 28px; margin:0 -14px 20px;
+  }
+  header img{
+    width:112px; height:112px; border-radius:50%; object-fit:cover;
+    border:4px solid rgba(255,255,255,.85); display:block; margin:0 auto 12px;
+    background:#fff;
+  }
+  header h1{margin:0; font-size:1.65rem; line-height:1.4}
+  header .specialty{margin:2px 0 0; font-size:1.05rem; color:#cdeef2}
+  header .tagline{margin:8px 0 0; font-size:.98rem; color:#eaf7f9}
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px 18px;
+    box-shadow:0 4px 18px rgba(11,59,74,.07);
+  }
+  .card h2{margin:0 0 4px; font-size:1.25rem}
+  .card .sub{margin:0 0 16px; color:var(--muted); font-size:.96rem}
+  label{display:block; font-weight:700; margin:16px 0 6px}
+  label .opt{font-weight:400; color:var(--muted); font-size:.9rem}
+  input, select, textarea{
+    width:100%; padding:12px 14px; font:inherit; color:var(--text);
+    border:1.5px solid var(--border); border-radius:12px; background:#fbfdfd;
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(14,124,134,.18);
+  }
+  textarea{resize:vertical; min-height:84px}
+  .hint{font-size:.88rem; color:var(--muted); margin-top:4px}
+  .field-error{color:var(--err-text); font-size:.92rem; margin-top:4px; display:none}
+  .hp{position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0}
+  button, .btn{
+    display:block; width:100%; text-align:center; cursor:pointer;
+    font:inherit; font-weight:800; text-decoration:none;
+    padding:14px 16px; border-radius:14px; border:0; margin-top:22px;
+    background:var(--teal); color:#fff; font-size:1.08rem;
+  }
+  button:hover, .btn:hover{background:var(--teal-dark)}
+  button:disabled{opacity:.6; cursor:wait}
+  .btn-wa{background:#1faa55}
+  .btn-wa:hover{background:#178a44}
+  .btn-ghost{
+    background:#fff; color:var(--teal-dark);
+    border:1.5px solid var(--border); margin-top:12px; font-weight:700;
+  }
+  .btn-ghost:hover{background:#eef6f7}
+  .alert{border-radius:12px; padding:14px 16px; margin-top:18px; display:none}
+  .alert.ok{background:var(--ok-bg); color:var(--ok-text)}
+  .alert.warn{background:var(--warn-bg); color:var(--warn-text)}
+  .alert.err{background:var(--err-bg); color:var(--err-text)}
+  .summary{display:none; margin-top:20px}
+  .summary dl{
+    margin:0; background:#f4f9fa; border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px;
+  }
+  .summary dt{font-weight:700; color:var(--muted); font-size:.9rem; margin-top:10px}
+  .summary dt:first-child{margin-top:0}
+  .summary dd{margin:0; white-space:pre-wrap; word-break:break-word}
+  .emergency{
+    margin-top:18px; background:var(--warn-bg); color:var(--warn-text);
+    border-radius:var(--radius); padding:14px 18px; font-size:.97rem;
+  }
+  .emergency a{color:inherit; font-weight:800}
+  footer{
+    text-align:center; color:var(--muted); font-size:.9rem; margin-top:22px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="data:image/jpeg;base64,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" alt="دكتورة إيمان شعبان" width="112" height="112">
+    <h1>دكتورة إيمان شعبان</h1>
+    <p class="specialty">أخصائية النسا والتوليد</p>
+    <p class="tagline">معاكي خطوة بخطوة 🌸 احجزي كشفك من الموبايل في أقل من دقيقة</p>
+  </header>
+
+  <main class="card">
+    <h2>طلب حجز كشف</h2>
+    <p class="sub">املئي بياناتك واختاري اليوم المناسب، وهنأكد لك الموعد النهائي على واتساب. الحجز لا يكتمل إلا بعد تأكيد العيادة.</p>
+
+    <form id="booking-form" novalidate>
+      <label for="name">الاسم بالكامل</label>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="80"
+             placeholder="مثال: سارة محمد أحمد" required>
+      <div class="field-error" id="err-name">من فضلك اكتبي الاسم.</div>
+
+      <label for="phone">رقم الموبايل (واتساب)</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"
+             placeholder="01xxxxxxxxx" required>
+      <div class="hint">الرقم اللي هنأكد عليه الحجز على واتساب.</div>
+      <div class="field-error" id="err-phone">من فضلك اكتبي رقم موبايل مصري صحيح يبدأ بـ 01.</div>
+
+      <label for="visitType">نوع الكشف</label>
+      <select id="visitType" name="visitType" required>
+        <option value="">اختاري نوع الكشف…</option>
+        <option value="كشف نسا وتوليد">كشف نسا وتوليد</option>
+        <option value="متابعة حمل">متابعة حمل</option>
+        <option value="متابعة ما بعد الولادة">متابعة ما بعد الولادة</option>
+        <option value="تأخر إنجاب ومتابعة">تأخر إنجاب ومتابعة</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+      <div class="field-error" id="err-visitType">من فضلك اختاري نوع الكشف.</div>
+
+      <label for="date">اليوم المفضل</label>
+      <input id="date" name="date" type="date" required>
+      <div class="field-error" id="err-date">من فضلك اختاري يومًا من اليوم فصاعدًا.</div>
+
+      <label for="period">الفترة المفضلة</label>
+      <select id="period" name="period" required>
+        <option value="">اختاري الفترة…</option>
+        <option value="صباحًا">صباحًا</option>
+        <option value="مساءً">مساءً</option>
+        <option value="أي وقت مناسب">أي وقت مناسب</option>
+      </select>
+      <div class="field-error" id="err-period">من فضلك اختاري الفترة المفضلة.</div>
+
+      <label for="notes">ملاحظات <span class="opt">(اختياري)</span></label>
+      <textarea id="notes" name="notes" maxlength="500"
+                placeholder="أي معلومة تحبي العيادة تعرفها قبل الكشف…"></textarea>
+
+      <!-- حقل مخفي ضد السبام: لا تملئيه -->
+      <input class="hp" type="text" id="website" name="website" tabindex="-1"
+             autocomplete="off" aria-hidden="true">
+
+      <button type="submit" id="review-btn">مراجعة طلب الحجز</button>
+    </form>
+
+    <section class="summary" id="summary" aria-live="polite">
+      <h2>راجعي بياناتك قبل الإرسال</h2>
+      <dl id="summary-list"></dl>
+      <button type="button" id="send-btn">تأكيد وإرسال طلب الحجز</button>
+      <button type="button" class="btn-ghost" id="edit-btn">تعديل البيانات</button>
+    </section>
+
+    <div class="alert ok" id="msg-ok" role="status"></div>
+    <div class="alert warn" id="msg-warn" role="status"></div>
+    <div class="alert err" id="msg-err" role="alert"></div>
+    <a class="btn btn-wa" id="wa-fallback" href="#" target="_blank" rel="noopener" style="display:none">
+      إرسال الطلب على واتساب الآن
+    </a>
+  </main>
+
+  <div class="emergency">
+    ⚠️ <strong>حالة عاجلة؟</strong> لو عندك ألم شديد أو نزيف أو أعراض مقلقة،
+    متستنيش الحجز الأونلاين؛ كلمي العيادة مباشرة على
+    <a href="tel:+201105513954" dir="ltr">01105513954</a>
+    أو توجهي لأقرب طوارئ.
+  </div>
+
+  <footer>
+    بياناتك بتتبعت للعيادة فقط عشان تأكيد الحجز، ومش بتتخزن على الموقع ده.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* رقم واتساب استقبال الحجوزات (بالصيغة الدولية من غير +) */
+var BOOKING_WHATSAPP = "201553784645";
+
+/* تحويل الأرقام العربية المشرقية والمغربية لأرقام لاتينية */
+function toLatinDigits(s) {
+  return String(s == null ? "" : s)
+    .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+    .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+}
+
+/* تطبيع رقم موبايل مصري إلى صيغة 01xxxxxxxxx أو null لو غير صالح */
+function normalizeEgyptianPhone(raw) {
+  var s = toLatinDigits(raw).replace(/[\s\-()]/g, "");
+  if (s.indexOf("+20") === 0) s = "0" + s.slice(3);
+  else if (s.indexOf("0020") === 0) s = "0" + s.slice(4);
+  else if (s.indexOf("20") === 0 && s.length === 12) s = "0" + s.slice(2);
+  return /^01[0125]\d{8}$/.test(s) ? s : null;
+}
+
+/* تنسيق التاريخ بالعربي من صيغة YYYY-MM-DD */
+function formatDateAr(iso) {
+  var p = String(iso || "").split("-");
+  if (p.length !== 3) return String(iso || "");
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  if (isNaN(d.getTime())) return String(iso || "");
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric",
+      timeZone: "UTC"
+    }).format(d);
+  } catch (e) {
+    return iso;
+  }
+}
+
+/* نص رسالة الحجز اللي بتوصل واتساب */
+function buildBookingMessage(b) {
+  var lines = [
+    "🌸 طلب حجز جديد — دكتورة إيمان شعبان",
+    "الاسم: " + b.name,
+    "الموبايل: " + b.phone,
+    "نوع الكشف: " + b.visitType,
+    "اليوم المفضل: " + formatDateAr(b.date),
+    "الفترة المفضلة: " + b.period
+  ];
+  if (b.notes) lines.push("ملاحظات: " + b.notes);
+  lines.push("من فضلكم تأكيد الموعد النهائي على واتساب.");
+  return lines.join("\n");
+}
+
+function waFallbackUrl(b) {
+  return "https://wa.me/" + BOOKING_WHATSAPP +
+    "?text=" + encodeURIComponent(buildBookingMessage(b));
+}
+
+/* ---------- ربط الواجهة (متصفح فقط) ---------- */
+if (typeof document !== "undefined" && document.getElementById("booking-form")) {
+  var form = document.getElementById("booking-form");
+  var summary = document.getElementById("summary");
+  var current = null;
+
+  /* التاريخ: من اليوم ولمدة 90 يومًا قدام */
+  var dateInput = document.getElementById("date");
+  var today = new Date();
+  var iso = function (d) {
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  };
+  dateInput.min = iso(today);
+  dateInput.max = iso(new Date(today.getTime() + 90 * 24 * 3600 * 1000));
+
+  function show(id, text) {
+    var el = document.getElementById(id);
+    if (text) el.textContent = text;
+    el.style.display = "block";
+  }
+  function hide(id) { document.getElementById(id).style.display = "none"; }
+  function hideMsgs() {
+    hide("msg-ok"); hide("msg-warn"); hide("msg-err"); hide("wa-fallback");
+  }
+  function fieldError(id, bad) {
+    document.getElementById(id).style.display = bad ? "block" : "none";
+    return !bad;
+  }
+
+  function readForm() {
+    return {
+      name: document.getElementById("name").value.trim(),
+      phoneRaw: document.getElementById("phone").value,
+      visitType: document.getElementById("visitType").value,
+      date: dateInput.value,
+      period: document.getElementById("period").value,
+      notes: document.getElementById("notes").value.trim(),
+      website: document.getElementById("website").value
+    };
+  }
+
+  function validate(v) {
+    var phone = normalizeEgyptianPhone(v.phoneRaw);
+    var ok = true;
+    ok = fieldError("err-name", v.name.length < 2) && ok;
+    ok = fieldError("err-phone", !phone) && ok;
+    ok = fieldError("err-visitType", !v.visitType) && ok;
+    ok = fieldError("err-date",
+      !v.date || v.date < dateInput.min || v.date > dateInput.max) && ok;
+    ok = fieldError("err-period", !v.period) && ok;
+    if (!ok) return null;
+    return {
+      name: v.name, phone: phone, visitType: v.visitType,
+      date: v.date, period: v.period, notes: v.notes, website: v.website
+    };
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    hideMsgs();
+    var b = validate(readForm());
+    if (!b) {
+      show("msg-err", "في بيانات ناقصة أو غير صحيحة، راجعي الحقول المعلّمة فوق.");
+      return;
+    }
+    current = b;
+    var rows = [
+      ["الاسم", b.name],
+      ["الموبايل", b.phone],
+      ["نوع الكشف", b.visitType],
+      ["اليوم المفضل", formatDateAr(b.date)],
+      ["الفترة المفضلة", b.period]
+    ];
+    if (b.notes) rows.push(["ملاحظات", b.notes]);
+    var dl = document.getElementById("summary-list");
+    dl.innerHTML = "";
+    rows.forEach(function (r) {
+      var dt = document.createElement("dt"); dt.textContent = r[0];
+      var dd = document.createElement("dd"); dd.textContent = r[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    form.style.display = "none";
+    summary.style.display = "block";
+    summary.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("edit-btn").addEventListener("click", function () {
+    hideMsgs();
+    summary.style.display = "none";
+    form.style.display = "block";
+  });
+
+  document.getElementById("send-btn").addEventListener("click", function () {
+    if (!current) return;
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "جاري إرسال الطلب…";
+    hideMsgs();
+
+    function done() {
+      btn.disabled = false;
+      btn.textContent = "تأكيد وإرسال طلب الحجز";
+    }
+    function fallback(url) {
+      done();
+      show("msg-warn",
+        "الإرسال التلقائي مش متاح دلوقتي. اضغطي الزر الأخضر تحت عشان " +
+        "يتبعت طلبك على واتساب العيادة جاهز بكل بياناتك، وبعدها دوسي إرسال هناك.");
+      var a = document.getElementById("wa-fallback");
+      a.href = url || waFallbackUrl(current);
+      a.style.display = "block";
+      a.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    fetch("/api/book", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(current)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; })
+        .then(function (data) { return { status: res.status, data: data }; });
+    }).then(function (r) {
+      if (r.data && r.data.ok) {
+        done();
+        summary.style.display = "none";
+        show("msg-ok",
+          "✅ وصل طلب الحجز للعيادة. هنأكد لك الموعد النهائي على واتساب " +
+          "على رقمك " + current.phone + " في أقرب وقت. شكرًا لثقتك 🌸");
+        form.reset();
+        current = null;
+      } else if (r.data && r.data.fallbackUrl) {
+        fallback(r.data.fallbackUrl);
+      } else {
+        fallback(null);
+      }
+    }).catch(function () {
+      /* GitHub Pages أو أي استضافة ثابتة: مفيش /api/book أصلًا */
+      fallback(null);
+    });
+  });
+}
+</script>
+</body>
+</html>

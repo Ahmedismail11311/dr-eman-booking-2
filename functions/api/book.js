@@ -1,0 +1,171 @@
+// Cloudflare Pages Function: POST /api/book
+//
+// تستقبل طلب الحجز من الصفحة، تتحقق منه، وتبعت تنبيه واتساب
+// لرقم استقبال الحجوزات عبر CallMeBot باستخدام أسرار البيئة فقط:
+//   CALLMEBOT_PHONE   رقم الواتساب المفعّل عليه CallMeBot بصيغة دولية
+//   CALLMEBOT_APIKEY  مفتاح CallMeBot (سرّي — لا يوضع في الكود أبدًا)
+//
+// لو الأسرار مش موجودة أو الإرسال فشل، بترجع رابط wa.me جاهز
+// بالبيانات عشان المستخدم يبعته بنفسه. بيانات الحجز لا تُخزّن هنا.
+
+const BOOKING_WHATSAPP = "201553784645"; // رقم استقبال الحجوزات (احتياطي wa.me)
+
+const VISIT_TYPES = [
+  "كشف نسا وتوليد",
+  "متابعة حمل",
+  "متابعة ما بعد الولادة",
+  "تأخر إنجاب ومتابعة",
+  "أخرى",
+];
+const PERIODS = ["صباحًا", "مساءً", "أي وقت مناسب"];
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+function clean(value, maxLen) {
+  return String(value == null ? "" : value)
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+}
+
+function toLatinDigits(s) {
+  return String(s == null ? "" : s)
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+}
+
+function normalizeEgyptianPhone(raw) {
+  let s = toLatinDigits(raw).replace(/[\s\-()]/g, "");
+  if (s.startsWith("+20")) s = "0" + s.slice(3);
+  else if (s.startsWith("0020")) s = "0" + s.slice(4);
+  else if (s.startsWith("20") && s.length === 12) s = "0" + s.slice(2);
+  return /^01[0125]\d{8}$/.test(s) ? s : null;
+}
+
+function formatDateAr(iso) {
+  const p = String(iso || "").split("-");
+  if (p.length !== 3) return String(iso || "");
+  const d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  if (isNaN(d.getTime())) return String(iso || "");
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(d);
+  } catch {
+    return iso;
+  }
+}
+
+function buildBookingMessage(b) {
+  const lines = [
+    "🌸 طلب حجز جديد — دكتورة إيمان شعبان",
+    "الاسم: " + b.name,
+    "الموبايل: " + b.phone,
+    "نوع الكشف: " + b.visitType,
+    "اليوم المفضل: " + formatDateAr(b.date),
+    "الفترة المفضلة: " + b.period,
+  ];
+  if (b.notes) lines.push("ملاحظات: " + b.notes);
+  lines.push("من فضلكم تأكيد الموعد النهائي على واتساب.");
+  return lines.join("\n");
+}
+
+function fallback(b, reason) {
+  return json({
+    ok: false,
+    reason,
+    fallbackUrl:
+      "https://wa.me/" +
+      BOOKING_WHATSAPP +
+      "?text=" +
+      encodeURIComponent(buildBookingMessage(b)),
+  });
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+
+  if (request.method !== "POST") {
+    return json({ ok: false, reason: "method_not_allowed" }, 405);
+  }
+
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return json({ ok: false, reason: "invalid_json" }, 400);
+  }
+  if (!data || typeof data !== "object") {
+    return json({ ok: false, reason: "invalid_body" }, 400);
+  }
+
+  // Honeypot ضد السبام: الحقل المخفي لو اتملى، نرجّع نجاح صامت من غير إرسال
+  if (clean(data.website, 100)) {
+    return json({ ok: true, mode: "ignored" });
+  }
+
+  const booking = {
+    name: clean(data.name, 80),
+    phone: normalizeEgyptianPhone(data.phone),
+    visitType: clean(data.visitType, 60),
+    date: clean(data.date, 10),
+    period: clean(data.period, 30),
+    notes: clean(data.notes, 500),
+  };
+
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const maxDate = new Date(Date.now() + 91 * 24 * 3600 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const dateOk =
+    /^\d{4}-\d{2}-\d{2}$/.test(booking.date) &&
+    booking.date >= todayUtc &&
+    booking.date <= maxDate;
+
+  if (
+    booking.name.length < 2 ||
+    !booking.phone ||
+    !VISIT_TYPES.includes(booking.visitType) ||
+    !PERIODS.includes(booking.period) ||
+    !dateOk
+  ) {
+    return json({ ok: false, reason: "validation" }, 400);
+  }
+
+  const phone = clean(env && env.CALLMEBOT_PHONE, 20);
+  const apikey = clean(env && env.CALLMEBOT_APIKEY, 100);
+  if (!phone || !apikey) {
+    return fallback(booking, "not_configured");
+  }
+
+  // صيغة CallMeBot الرسمية:
+  // https://api.callmebot.com/whatsapp.php?phone=[phone]&text=[urlencoded]&apikey=[key]
+  const url =
+    "https://api.callmebot.com/whatsapp.php?phone=" +
+    encodeURIComponent(phone) +
+    "&text=" +
+    encodeURIComponent(buildBookingMessage(booking)) +
+    "&apikey=" +
+    encodeURIComponent(apikey);
+
+  try {
+    const res = await fetch(url, { method: "GET" });
+    if (!res.ok) return fallback(booking, "send_failed");
+    return json({ ok: true, mode: "auto" });
+  } catch {
+    return fallback(booking, "send_failed");
+  }
+}
