@@ -163,22 +163,28 @@ export async function onRequest(context) {
     const host = (
       clean(env && env.GREEN_API_HOST, 100) || "https://api.green-api.com"
     ).replace(/\/+$/, "");
-    const chatId =
-      clean(env && env.GREEN_API_CHAT_ID, 40) || BOOKING_WHATSAPP + "@c.us";
-    sends.push(
-      fetch(
-        host +
-          "/waInstance" +
-          encodeURIComponent(greenId) +
-          "/sendMessage/" +
-          encodeURIComponent(greenToken),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chatId, message }),
-        }
-      ).then((res) => (res.ok ? "green-api" : null))
-    );
+    // GREEN_API_CHAT_ID يقبل أكثر من رقم واتساب مفصولين بفاصلة.
+    const chatIds = (clean(env && env.GREEN_API_CHAT_ID, 200) || BOOKING_WHATSAPP + "@c.us")
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .map((x) => (x.includes("@") ? x : x.replace(/\D/g, "") + "@c.us"));
+    for (const chatId of chatIds) {
+      sends.push(
+        fetch(
+          host +
+            "/waInstance" +
+            encodeURIComponent(greenId) +
+            "/sendMessage/" +
+            encodeURIComponent(greenToken),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chatId, message }),
+          }
+        ).then((res) => (res.ok ? "green-api" : null))
+      );
+    }
   }
 
   // 2) تيليجرام: تنبيه فوري إضافي لنفس الحجز.
