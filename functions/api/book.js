@@ -22,8 +22,10 @@ const VISIT_TYPES = [
   "متابعة ما بعد الولادة",
   "تأخر إنجاب ومتابعة",
   "أخرى",
+  "تأخر إنجاب",
+  "متابعة / استشارة",
 ];
-const PERIODS = ["صباحًا", "مساءً", "أي وقت مناسب"];
+const PERIODS = ["صباحًا", "مساءً", "أي وقت مناسب", "أي وقت"];
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
